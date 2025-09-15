@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(STUDENT)
+  courses   Course[] @relation("LecturerCourses")
+  enrollments Enrollment[]
+  assignments Assignment[]
+  createdAt DateTime @default(now())
+}
+
+model Course {
+  id         String   @id @default(uuid())
+  title      String
+  credits    Int
+  lecturer   User?    @relation("LecturerCourses", fields: [lecturerId], references: [id])
+  lecturerId String?
+  syllabus   String?
+  enrollments Enrollment[]
+  assignments Assignment[]
+}
+
+model Enrollment {
+  id        String   @id @default(uuid())
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  String
+  student   User     @relation(fields: [studentId], references: [id])
+  studentId String
+  status    EnrollmentStatus @default(PENDING)
+  createdAt DateTime @default(now())
+}
+
+model Assignment {
+  id        String   @id @default(uuid())
+  course    Course   @relation(fields: [courseId], references: [id])
+  courseId  String
+  student   User     @relation(fields: [studentId], references: [id])
+  studentId String
+  filePath  String?
+  grade     Float?
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  LECTURER
+  STUDENT
+}
+
+enum EnrollmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
